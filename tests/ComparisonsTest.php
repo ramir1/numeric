@@ -89,4 +89,10 @@ class ComparisonsTest extends TestCase
     {
         return new Numeric(self::LONG_FLOAT);
     }
+
+    public function testMinMaxWithFloatFirst(): void
+    {
+        $this->assertEquals('0.1', num_min(0.1, '0.2')->get());
+        $this->assertEquals('0.2', num_max(0.2, '0.1')->get());
+    }
 }

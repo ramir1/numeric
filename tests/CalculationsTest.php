@@ -2,8 +2,11 @@
 
 namespace O21\Numeric\Tests;
 
+use Brick\Math\BigRational;
 use O21\Numeric\Numeric;
 use PHPUnit\Framework\TestCase;
+
+use function O21\Numeric\Helpers\num;
 
 class CalculationsTest extends TestCase
 {
@@ -47,5 +50,16 @@ class CalculationsTest extends TestCase
     protected function longFloat(): Numeric
     {
         return new Numeric(self::LONG_FLOAT);
+    }
+
+    public function testDivideKeepsScaleAndRoundsUpByDefault(): void
+    {
+        $this->assertEquals('0.34', num('1.00')->div(3)->get());
+        $this->assertEquals('-0.33', num('-1.00')->div(3)->get());
+    }
+
+    public function testDivideRational(): void
+    {
+        $this->assertEquals('1/6', num(BigRational::of('1/3'))->div(2)->get());
     }
 }

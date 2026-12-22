@@ -2,6 +2,7 @@
 
 namespace O21\Numeric\Concerns;
 
+use Brick\Math\BigDecimal;
 use Brick\Math\BigNumber;
 use Brick\Math\RoundingMode;
 use O21\Numeric\Numeric;
@@ -34,8 +35,15 @@ trait Calculations
     public function div(
         string|float|int|Numeric $value,
         ?int $scale = null,
-        int|RoundingMode $roundingMode = RoundingMode::CEILING
+        int|RoundingMode|null $roundingMode = null
     ): self {
+        $roundingMode ??= self::roundingMode('Ceiling');
+
+        // brick/math 0.15+ requires an explicit scale
+        if ($scale === null && $this->bn instanceof BigDecimal) {
+            $scale = $this->bn->getScale();
+        }
+
         $this->bn = $this->bn->dividedBy(to_bn($value), $scale, $roundingMode);
 
         return $this;

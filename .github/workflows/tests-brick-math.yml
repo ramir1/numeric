@@ -1,0 +1,46 @@
+name: Tests (brick/math)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.1', brick: '^0.11' }
+          - { php: '8.1', brick: '^0.13' }
+          - { php: '8.2', brick: '^0.14' }
+          - { php: '8.4', brick: '^0.15' }
+          - { php: '8.5', brick: '^1.0' }
+          - { php: '8.6', brick: '^1.0' }
+
+    name: PHP ${{ matrix.php }}, brick/math ${{ matrix.brick }}
+
+    steps:
+    - name: Setup PHP
+      uses: shivammathur/setup-php@2.30.2
+      with:
+        php-version: ${{ matrix.php }}
+
+    - uses: actions/checkout@v3
+
+    # Not needed for tests, and no longer installable on PHP 8.1
+    - name: Remove Pint
+      run: composer remove --dev --no-update laravel/pint
+
+    - name: Install dependencies
+      run: composer update --prefer-dist --no-progress --with "brick/math:${{ matrix.brick }}"
+
+    - name: Run test suite
+      run: composer test

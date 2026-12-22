@@ -8,11 +8,7 @@ trait Formatting
 {
     public function positive(): string
     {
-        $bn = $this->bn;
-
-        if (method_exists($bn, 'stripTrailingZeros')) {
-            $bn = $bn->stripTrailingZeros();
-        }
+        $bn = self::stripTrailingZeros($this->bn);
 
         return $bn->abs()->jsonSerialize();
     }
@@ -24,11 +20,7 @@ trait Formatting
 
     public function negative(): string
     {
-        $bn = $this->bn;
-
-        if (method_exists($bn, 'stripTrailingZeros')) {
-            $bn = $bn->stripTrailingZeros();
-        }
+        $bn = self::stripTrailingZeros($this->bn);
 
         return '-'.$bn->abs()->jsonSerialize();
     }
@@ -42,8 +34,10 @@ trait Formatting
 
     public function scale(
         int $scale,
-        int|RoundingMode $roundingMode = RoundingMode::FLOOR
+        int|RoundingMode|null $roundingMode = null
     ): self {
+        $roundingMode ??= self::roundingMode('Floor');
+
         $this->bn = $this->bn->toScale($scale, $roundingMode);
 
         return $this;

@@ -9,6 +9,7 @@ use function O21\Numeric\Helpers\num;
 
 class Numeric
 {
+    use Concerns\BrickMathCompat;
     use Concerns\Calculations;
     use Concerns\Comparisons;
     use Concerns\Formatting;
@@ -37,10 +38,8 @@ class Numeric
 
         $value = $this->bn;
 
-        if (! $raw
-            && method_exists($value, 'stripTrailingZeros')
-        ) {
-            $value = $value->stripTrailingZeros();
+        if (! $raw) {
+            $value = self::stripTrailingZeros($value);
         }
 
         return $value->jsonSerialize();

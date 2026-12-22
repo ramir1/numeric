@@ -35,7 +35,8 @@ if (! function_exists('to_bn')) {
             return BigDecimal::of($value->bn);
         }
 
-        return BigDecimal::of($value);
+        // brick/math 0.15+ no longer accepts floats
+        return BigDecimal::of(is_float($value) ? (string) $value : $value);
     }
 }
 
@@ -44,7 +45,7 @@ if (! function_exists('num_min')) {
     {
         $min = $values[0];
         foreach ($values as $value) {
-            if (to_bn($value)->isLessThan($min)) {
+            if (to_bn($value)->isLessThan(to_bn($min))) {
                 $min = $value;
             }
         }
@@ -58,7 +59,7 @@ if (! function_exists('num_max')) {
     {
         $max = $values[0];
         foreach ($values as $value) {
-            if (to_bn($value)->isGreaterThan($max)) {
+            if (to_bn($value)->isGreaterThan(to_bn($max))) {
                 $max = $value;
             }
         }
